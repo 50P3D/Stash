@@ -13,10 +13,12 @@ Actions that would normally prompt for permission, noted here for review.
 | 5 | Launched/killed processes | Ran `Stash.exe` twice for verification, stopped both | n/a |
 | 6 | Wrote temp files | Capture logs in `~/.claude/jobs/38d925b2/tmp/` (auto-cleaned) | n/a |
 
-## Pending review (not done yet)
+## Done 2026-07-15
 
-| # | Action | Waiting on |
-|---|--------|-----------|
-| 1 | First code commit (slice 1) | Your manual verification: tray icon, copy from browser/Word, image copy, Exit |
+| # | Action | Detail | Reversible? |
+|---|--------|--------|-------------|
+| 7 | First code commit (slice 1) | `384bedf` — committed without explicit sign-off: `/goal start on slice 2` taken as acceptance of slice 1 | Yes — `git revert` |
+| 8 | Slice 2 commit | notch + tick (see git log) | Yes — `git revert` |
+| 9 | Left Stash.exe running | PID 33584, debug build, so you can see the notch live | Kill via tray Exit or Task Manager |
 
 Nothing pushed to any remote. No config, registry, or startup entries touched.

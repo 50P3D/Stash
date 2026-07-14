@@ -1,0 +1,26 @@
+<Window x:Class="Stash.UI.NotchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Stash Notch"
+        Width="72" Height="40"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False"
+        ResizeMode="NoResize" Focusable="False">
+    <!--
+      The notch: a slim black pill hanging from the top edge of the screen.
+      On every capture it briefly grows and shows a green tick, then
+      collapses back. The window itself is sized for the expanded state;
+      only the Border inside animates, so the window never resizes.
+    -->
+    <Border x:Name="Shell"
+            Width="56" Height="14"
+            VerticalAlignment="Top" HorizontalAlignment="Center"
+            Background="#E6111111" CornerRadius="0,0,9,9"
+            Cursor="Hand" MouseLeftButtonDown="OnNotchClicked">
+        <TextBlock x:Name="Tick"
+                   Text="✓" Foreground="#4CD964"
+                   FontSize="16" FontWeight="Bold"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Opacity="0"/>
+    </Border>
+</Window>

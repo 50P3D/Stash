@@ -1,5 +1,6 @@
 using System.Windows;
 using Stash.Clipboard;
+using Stash.UI;
 
 namespace Stash;
 
@@ -7,6 +8,7 @@ public partial class App : System.Windows.Application
 {
     private ClipboardMonitor? _monitor;
     private TrayIcon? _tray;
+    private NotchWindow? _notch;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -15,6 +17,10 @@ public partial class App : System.Windows.Application
         _monitor = new ClipboardMonitor();
         _monitor.ClipboardChanged += OnClipboardChanged;
         _tray = new TrayIcon(onExit: Shutdown);
+
+        _notch = new NotchWindow();
+        _notch.NotchClicked += () => Console.WriteLine("Notch clicked — pool opens here in slice 3.");
+        _notch.Show();
 
         Console.WriteLine("Stash is running. Copy something anywhere to see it captured.");
         Console.WriteLine("Exit via the tray icon's right-click menu.");
@@ -25,6 +31,8 @@ public partial class App : System.Windows.Application
         var clip = Clip.Capture();
         if (clip is null)
             return;
+
+        _notch?.FlashTick();
 
         Console.WriteLine();
         Console.WriteLine($"[{clip.CapturedAt:HH:mm:ss}] captured {clip.Formats.Count} format(s): "

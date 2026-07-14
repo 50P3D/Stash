@@ -22,21 +22,21 @@ Every objective has a **test** — how to prove it works with your own eyes.
 - [x] Console log: timestamp, format list, 80-char text preview
   - **Test:** copy a >80-char paragraph → preview truncated with `…`; copy multi-line text → preview on one line.
 - [x] Automated smoke test passed (PowerShell copies, single capture each, idle CPU ~0)
-- [ ] **User check** (run `dotnet run --project src/Stash`):
-  1. Copy text from browser/Word → multiple formats in one log line
-  2. Copy image in Paint → bitmap formats logged, unused ("no plain text" line)
-  3. Tray right-click → Exit, process gone
-- [ ] First code commit after user sign-off
-  - **Test:** `git log` shows the commit; `git status` clean.
+- [x] **User check** — superseded: user advanced to slice 2 (sign-off implied). Multi-format
+  and image-copy tests still worth doing by eye; log now invisible (WinExe) so
+  they'd be done via pool UI in slice 3.
+- [x] First code commit (`384bedf`)
 
 ## Slice 2 — green tick + notch
 
-- [ ] Green tick appears briefly on every capture
-  - **Test:** copy in any app → tick visible top-right within ~150ms (debounce delay), gone after ~1s. Copy 3× fast → no stuck/flickering tick.
-- [ ] Tick collapses into subtle black notch, top-right corner
-  - **Test:** notch sits top-right on the primary screen, stays above other windows (open a maximized app — notch still visible), doesn't steal focus (keep typing in Notepad while copying — cursor never leaves Notepad).
-- [ ] Switch csproj `Exe` → `WinExe`
-  - **Test:** launching `Stash.exe` opens no console window; app still works via tick feedback.
+- [x] Green tick appears briefly on every capture
+  - **Test:** copy in any app → tick visible top-right within ~150ms (debounce delay), gone after ~1s. Copy 3× fast → no stuck/flickering tick (hold timer restarts — tick just stays up).
+  - Verified via `PrintWindow` capture: green ✓ during tick, collapsed pill after. Note: ordinary screenshots miss the notch (layered window) — that's a capture-tool artifact, not invisibility.
+- [x] Tick collapses into subtle black notch, top-right corner
+  - **Test:** notch sits top-right on the primary screen, stays above other windows (open a maximized app — notch still visible), doesn't steal focus (keep typing in Notepad while copying — cursor never leaves Notepad; `WS_EX_NOACTIVATE`).
+  - Verified: window rect (1832,0)-(1904,40), visible, topmost. **User eye-check pending:** focus-steal + animation feel.
+- [x] Switch csproj `Exe` → `WinExe`
+  - **Test:** launching `Stash.exe` opens no console window; app still works via tick feedback. Verified.
 
 ## Slice 3 — pool ("stash")
 

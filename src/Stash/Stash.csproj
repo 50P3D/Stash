@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Slice 1: plain Exe so a console window shows the capture log.
-         Switches to WinExe (no console) once the notch UI exists. -->
-    <OutputType>Exe</OutputType>
+    <!-- WinExe: no console window — the notch is the feedback now.
+         Console.WriteLine calls are harmless no-ops in a WinExe build. -->
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
