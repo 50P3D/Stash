@@ -15,8 +15,12 @@
     <Border x:Name="Shell"
             Width="56" Height="14"
             VerticalAlignment="Top" HorizontalAlignment="Center"
-            Background="#FF000000" CornerRadius="9"
-            Cursor="Hand" MouseLeftButtonDown="OnNotchClicked">
+            CornerRadius="9" ToolTipService.InitialShowDelay="150"
+            Cursor="Hand" MouseLeftButtonDown="OnNotchClicked"
+            MouseEnter="OnNotchMouseEnter" MouseLeave="OnNotchMouseLeave">
+        <Border.Background>
+            <SolidColorBrush x:Name="ShellBrush" Color="#99111111"/>
+        </Border.Background>
         <Canvas x:Name="Eye" Width="16" Height="16"
                 HorizontalAlignment="Center" VerticalAlignment="Center"
                 Opacity="0" RenderTransformOrigin="0.5,0.5">

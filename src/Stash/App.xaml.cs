@@ -33,6 +33,7 @@ public partial class App : System.Windows.Application
             return;
 
         _notch?.FlashTick();
+        _notch?.SetPreview(clip.PlainText);
 
         Console.WriteLine();
         Console.WriteLine($"[{clip.CapturedAt:HH:mm:ss}] captured {clip.Formats.Count} format(s): "

@@ -23,7 +23,12 @@ public partial class NotchWindow : Window
     private static readonly Duration Grow = new(TimeSpan.FromMilliseconds(120));
     private static readonly Duration Collapse = new(TimeSpan.FromMilliseconds(250));
 
+    private static readonly System.Windows.Media.Color IdleColor = System.Windows.Media.Color.FromArgb(0x99, 0x11, 0x11, 0x11);
+    private static readonly System.Windows.Media.Color ActiveColor = System.Windows.Media.Color.FromArgb(0xFF, 0x00, 0x00, 0x00);
+    private const int PreviewEdgeChars = 20;
+
     private readonly DispatcherTimer _holdTimer;
+    private bool _isHovering;
 
     /// <summary>Raised when the notch is clicked. Opens the pool in slice 3.</summary>
     public event Action? NotchClicked;
@@ -53,6 +58,7 @@ public partial class NotchWindow : Window
         Eye.BeginAnimation(OpacityProperty, new DoubleAnimation(1, Grow));
         EyeSpin.BeginAnimation(RotateTransform.AngleProperty,
             new DoubleAnimation(0, 360, SpinCycle) { RepeatBehavior = RepeatBehavior.Forever });
+        ShellBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(ActiveColor, Grow));
 
         _holdTimer.Stop();
         _holdTimer.Start();
@@ -64,6 +70,37 @@ public partial class NotchWindow : Window
             new DoubleAnimation(IdleHeight, Collapse) { EasingFunction = new CubicEase() });
         Eye.BeginAnimation(OpacityProperty, new DoubleAnimation(0, Collapse));
         EyeSpin.BeginAnimation(RotateTransform.AngleProperty, null);
+
+        if (!_isHovering)
+            ShellBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(IdleColor, Collapse));
+    }
+
+    /// <summary>Sets the text shown when hovering the notch — the last
+    /// captured clip's plain text, truncated to "start…end" if long.</summary>
+    public void SetPreview(string? text)
+    {
+        Shell.ToolTip = string.IsNullOrWhiteSpace(text) ? "No clips yet" : BuildPreview(text);
+    }
+
+    private static string BuildPreview(string text)
+    {
+        text = text.ReplaceLineEndings(" ").Trim();
+        return text.Length <= PreviewEdgeChars * 2
+            ? text
+            : text[..PreviewEdgeChars] + "…" + text[^PreviewEdgeChars..];
+    }
+
+    private void OnNotchMouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        _isHovering = true;
+        ShellBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(ActiveColor, Grow));
+    }
+
+    private void OnNotchMouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        _isHovering = false;
+        if (!_holdTimer.IsEnabled)
+            ShellBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(IdleColor, Collapse));
     }
 
     private void OnNotchClicked(object sender, MouseButtonEventArgs e)
