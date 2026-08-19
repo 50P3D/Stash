@@ -73,3 +73,5 @@ Every objective has a **test** — how to prove it works with your own eyes.
   - **Test:** `dotnet publish -c Release` build: measure working set after 10 min idle with full pool; 0% idle CPU; startup < ~1s to tray icon.
 - [ ] No feature creep
   - **Test:** everything in `v2-ideas.md` still unbuilt. Diff review: no settings screens, tags, sync.
+- [ ] README gets demo pictures/GIFs and a short video of notch + capture flow
+  - **Test:** README renders tick/notch/preview visuals and a demo clip a first-time reader can watch, no need to build+run to see behavior.
