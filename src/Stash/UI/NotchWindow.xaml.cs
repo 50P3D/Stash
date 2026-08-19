@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
@@ -10,7 +11,7 @@ namespace Stash.UI;
 /// <summary>
 /// The always-on-top notch at the top-center of the primary screen.
 /// Idle: a slim black pill. On capture (<see cref="FlashTick"/>): grows and
-/// shows a green tick for a moment, then collapses back. Never takes focus —
+/// shows a spinning red eye for a moment, then collapses back. Never takes focus —
 /// the WS_EX_NOACTIVATE style means clicking it won't steal the keyboard
 /// from whatever app the user is working in.
 /// </summary>
@@ -41,13 +42,17 @@ public partial class NotchWindow : Window
         Loaded += (_, _) => PositionTopCenter();
     }
 
-    /// <summary>Green tick feedback for one capture. Safe to call rapidly —
-    /// the hold timer restarts, so the tick just stays up longer.</summary>
+    private static readonly Duration SpinCycle = new(TimeSpan.FromSeconds(1.6));
+
+    /// <summary>Spinning-eye feedback for one capture. Safe to call rapidly —
+    /// the hold timer restarts, so the eye just keeps spinning longer.</summary>
     public void FlashTick()
     {
         Shell.BeginAnimation(HeightProperty,
             new DoubleAnimation(TickHeight, Grow) { EasingFunction = new CubicEase() });
-        Tick.BeginAnimation(OpacityProperty, new DoubleAnimation(1, Grow));
+        Eye.BeginAnimation(OpacityProperty, new DoubleAnimation(1, Grow));
+        EyeSpin.BeginAnimation(RotateTransform.AngleProperty,
+            new DoubleAnimation(0, 360, SpinCycle) { RepeatBehavior = RepeatBehavior.Forever });
 
         _holdTimer.Stop();
         _holdTimer.Start();
@@ -57,17 +62,20 @@ public partial class NotchWindow : Window
     {
         Shell.BeginAnimation(HeightProperty,
             new DoubleAnimation(IdleHeight, Collapse) { EasingFunction = new CubicEase() });
-        Tick.BeginAnimation(OpacityProperty, new DoubleAnimation(0, Collapse));
+        Eye.BeginAnimation(OpacityProperty, new DoubleAnimation(0, Collapse));
+        EyeSpin.BeginAnimation(RotateTransform.AngleProperty, null);
     }
 
     private void OnNotchClicked(object sender, MouseButtonEventArgs e)
         => NotchClicked?.Invoke();
 
+    private const double TopGap = 8;
+
     private void PositionTopCenter()
     {
-        // Hug the very top of the primary screen, centered horizontally.
+        // Float below the top edge of the primary screen, centered horizontally.
         Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
-        Top = 0;
+        Top = TopGap;
     }
 
     protected override void OnSourceInitialized(EventArgs e)

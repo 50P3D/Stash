@@ -15,12 +15,19 @@
     <Border x:Name="Shell"
             Width="56" Height="14"
             VerticalAlignment="Top" HorizontalAlignment="Center"
-            Background="#E6111111" CornerRadius="0,0,9,9"
+            Background="#FF000000" CornerRadius="9"
             Cursor="Hand" MouseLeftButtonDown="OnNotchClicked">
-        <TextBlock x:Name="Tick"
-                   Text="✓" Foreground="#4CD964"
-                   FontSize="16" FontWeight="Bold"
-                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                   Opacity="0"/>
+        <Canvas x:Name="Eye" Width="16" Height="16"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                Opacity="0" RenderTransformOrigin="0.5,0.5">
+            <Canvas.RenderTransform>
+                <RotateTransform x:Name="EyeSpin" Angle="0"/>
+            </Canvas.RenderTransform>
+            <Ellipse Width="16" Height="16" Fill="#D93025"/>
+            <Ellipse Width="4" Height="4" Fill="Black" Canvas.Left="6" Canvas.Top="6"/>
+            <Ellipse Width="3" Height="3" Fill="Black" Canvas.Left="11" Canvas.Top="6.5"/>
+            <Ellipse Width="3" Height="3" Fill="Black" Canvas.Left="4.25" Canvas.Top="10.4"/>
+            <Ellipse Width="3" Height="3" Fill="Black" Canvas.Left="4.25" Canvas.Top="2.6"/>
+        </Canvas>
     </Border>
 </Window>
