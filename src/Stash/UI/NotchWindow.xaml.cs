@@ -8,7 +8,7 @@ using System.Windows.Threading;
 namespace Stash.UI;
 
 /// <summary>
-/// The always-on-top notch in the top-right corner of the primary screen.
+/// The always-on-top notch at the top-center of the primary screen.
 /// Idle: a slim black pill. On capture (<see cref="FlashTick"/>): grows and
 /// shows a green tick for a moment, then collapses back. Never takes focus —
 /// the WS_EX_NOACTIVATE style means clicking it won't steal the keyboard
@@ -38,7 +38,7 @@ public partial class NotchWindow : Window
             CollapseToNotch();
         };
 
-        Loaded += (_, _) => PositionTopRight();
+        Loaded += (_, _) => PositionTopCenter();
     }
 
     /// <summary>Green tick feedback for one capture. Safe to call rapidly —
@@ -63,10 +63,10 @@ public partial class NotchWindow : Window
     private void OnNotchClicked(object sender, MouseButtonEventArgs e)
         => NotchClicked?.Invoke();
 
-    private void PositionTopRight()
+    private void PositionTopCenter()
     {
-        // Hug the very top of the primary screen, inset from the right edge.
-        Left = SystemParameters.PrimaryScreenWidth - Width - 16;
+        // Hug the very top of the primary screen, centered horizontally.
+        Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
         Top = 0;
     }
 
