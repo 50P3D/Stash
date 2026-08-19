@@ -22,6 +22,9 @@ public partial class NotchWindow : Window
     private static readonly TimeSpan TickHold = TimeSpan.FromMilliseconds(900);
     private static readonly Duration Grow = new(TimeSpan.FromMilliseconds(120));
     private static readonly Duration Collapse = new(TimeSpan.FromMilliseconds(250));
+    private const double IdleWidth = 56;
+    private const double PreviewHeight = 28;
+    private const double PreviewPadding = 28;
 
     private static readonly System.Windows.Media.Color IdleColor = System.Windows.Media.Color.FromArgb(0x99, 0x11, 0x11, 0x11);
     private static readonly System.Windows.Media.Color ActiveColor = System.Windows.Media.Color.FromArgb(0xFF, 0x00, 0x00, 0x00);
@@ -79,7 +82,7 @@ public partial class NotchWindow : Window
     /// captured clip's plain text, truncated to "start…end" if long.</summary>
     public void SetPreview(string? text)
     {
-        Shell.ToolTip = string.IsNullOrWhiteSpace(text) ? "No clips yet" : BuildPreview(text);
+        PreviewText.Text = string.IsNullOrWhiteSpace(text) ? "No clips yet" : BuildPreview(text);
     }
 
     private static string BuildPreview(string text)
@@ -87,20 +90,38 @@ public partial class NotchWindow : Window
         text = text.ReplaceLineEndings(" ").Trim();
         return text.Length <= PreviewEdgeChars * 2
             ? text
-            : text[..PreviewEdgeChars] + "…" + text[^PreviewEdgeChars..];
+            : text[..PreviewEdgeChars] + " … " + text[^PreviewEdgeChars..];
     }
 
     private void OnNotchMouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
     {
         _isHovering = true;
         ShellBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(ActiveColor, Grow));
+
+        PreviewText.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+        var targetWidth = Math.Max(IdleWidth, PreviewText.DesiredSize.Width + PreviewPadding);
+        Shell.BeginAnimation(WidthProperty,
+            new DoubleAnimation(targetWidth, Grow) { EasingFunction = new CubicEase() });
+        Shell.BeginAnimation(HeightProperty,
+            new DoubleAnimation(PreviewHeight, Grow) { EasingFunction = new CubicEase() });
+        PreviewText.BeginAnimation(OpacityProperty, new DoubleAnimation(1, Grow));
+        Eye.BeginAnimation(OpacityProperty, new DoubleAnimation(0, Grow));
     }
 
     private void OnNotchMouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
         _isHovering = false;
-        if (!_holdTimer.IsEnabled)
+        var stillActive = _holdTimer.IsEnabled;
+
+        if (!stillActive)
             ShellBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(IdleColor, Collapse));
+
+        Shell.BeginAnimation(WidthProperty,
+            new DoubleAnimation(IdleWidth, Collapse) { EasingFunction = new CubicEase() });
+        Shell.BeginAnimation(HeightProperty,
+            new DoubleAnimation(stillActive ? TickHeight : IdleHeight, Collapse) { EasingFunction = new CubicEase() });
+        PreviewText.BeginAnimation(OpacityProperty, new DoubleAnimation(0, Collapse));
+        Eye.BeginAnimation(OpacityProperty, new DoubleAnimation(stillActive ? 1 : 0, Collapse));
     }
 
     private void OnNotchClicked(object sender, MouseButtonEventArgs e)
